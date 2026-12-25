@@ -3,74 +3,143 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Hostlinku Live USD Cost Calculator</title>
+  <title>Hostlinku Workload Budget Simulator</title>
   <style>
-    :root { --bg: #0b0d12; --card: #131722; --border: #232a3b; --text: #eef1f7; --muted: #98a2b3; --accent: #3b82f6; }
+    :root {
+      --bg: #050505;
+      --surface: #0c0c0c;
+      --border: #222222;
+      --text: #f5f5f5;
+      --muted: #9a9a9a;
+      --accent: #ffffff;
+      --save: #4ade80;
+    }
     * { box-sizing: border-box; }
-    body { margin: 0; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 24px; line-height: 1.5; }
-    main { max-width: 1120px; margin: 0 auto; }
-    h1 { font-size: 1.5rem; margin: 0 0 6px; }
-    p.sub { color: var(--muted); margin: 0 0 20px; font-size: 0.95rem; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 16px; margin-bottom: 16px; }
-    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; color: var(--muted); }
-    input, select, textarea, button { font: inherit; background: #0d1119; color: var(--text); border: 1px solid var(--border); border-radius: 4px; padding: 8px 10px; }
-    button { background: var(--accent); border-color: var(--accent); color: #fff; cursor: pointer; font-weight: 500; }
-    button.secondary { background: transparent; border-color: var(--border); color: var(--text); }
-    .status { font-size: 0.88rem; margin-bottom: 14px; padding: 10px 12px; border-radius: 4px; border: 1px solid var(--border); background: var(--card); }
-    .fallback { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 14px; margin-bottom: 16px; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 20px;
+      line-height: 1.5;
+    }
+    main { max-width: 1180px; margin: 0 auto; }
+    header { margin-bottom: 20px; border-bottom: 1px solid var(--border); padding-bottom: 16px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; letter-spacing: -0.02em; }
+    p.sub { color: var(--muted); margin: 0; font-size: 0.94rem; }
+    .presets { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .presets button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .presets button.active { background: var(--accent); color: #050505; border-color: var(--accent); font-weight: 600; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    label { display: flex; flex-direction: column; gap: 6px; font-size: 0.8rem; color: var(--muted); }
+    input, select, textarea, button {
+      font: inherit;
+      background: #070707;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 8px 10px;
+    }
+    input[type="range"] { padding: 4px 0; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #050505; cursor: pointer; font-weight: 600; }
+    button.secondary { background: transparent; border-color: var(--border); color: var(--text); cursor: pointer; }
+    .toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 14px; }
+    .status { font-size: 0.86rem; color: var(--muted); padding: 8px 12px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; flex: 1; min-width: 240px; }
+    .fallback { display: none; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 14px; margin-bottom: 16px; }
     .fallback.visible { display: block; }
-    textarea { width: 100%; min-height: 90px; margin: 8px 0; font-family: ui-monospace, monospace; font-size: 0.82rem; }
-    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; background: var(--card); }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+    textarea { width: 100%; min-height: 92px; margin: 8px 0; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
     th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); white-space: nowrap; }
-    th { color: var(--muted); font-weight: 600; background: #10141e; }
+    th { color: var(--muted); font-weight: 600; background: #090909; }
     td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
-    code { background: #181e2c; padding: 2px 5px; border-radius: 3px; font-size: 0.84rem; }
+    td.save { color: var(--save); }
+    code { background: #161616; padding: 2px 5px; border-radius: 3px; font-size: 0.82rem; }
+    .note { margin-top: 14px; font-size: 0.82rem; color: var(--muted); }
   </style>
 </head>
 <body>
   <main>
-    <h1>Hostlinku Live USD Cost Calculator</h1>
-    <p class="sub">Fetches live per-million-token USD pricing from <code>https://api.hostlinku.com/api/public/models</code>. Zero hardcoded prices.</p>
+    <header>
+      <h1>Hostlinku Workload Budget Simulator</h1>
+      <p class="sub">
+        Project daily, monthly, and annual USD spend using live rates from
+        <code>/api/public/models</code> and <code>/api/public/pricing</code>.
+        Zero hardcoded prices.
+      </p>
+    </header>
+
+    <div class="presets" id="presets">
+      <button type="button" data-preset="coding-agent">Coding Agent Loop</button>
+      <button type="button" data-preset="rag-support">RAG Support Bot</button>
+      <button type="button" data-preset="batch-summary">Batch Summarizer</button>
+      <button type="button" data-preset="json-extract">High-Volume Extraction</button>
+    </div>
 
     <div class="grid">
-      <label>Service Mode
+      <label>Tier
         <select id="mode">
-          <option value="all">All Modes</option>
+          <option value="all">All Active Tiers</option>
+          <option value="dedicated">Dedicated (direct GPU)</option>
           <option value="performance">Performance</option>
-          <option value="economy">Economy</option>
-          <option value="dedicated">Dedicated</option>
         </select>
       </label>
-      <label>Search Model / Vendor
-        <input id="search" type="text" placeholder="e.g. claude, gpt, deepseek">
+      <label>Filter Model / Vendor
+        <input id="search" type="text" placeholder="e.g. deepseek, claude, gpt">
       </label>
-      <label>Uncached Input Tokens
-        <input id="inputTokens" type="number" min="0" value="10000">
+      <label>Prompt Tokens / Req
+        <input id="promptTokens" type="number" min="0" value="40000">
       </label>
-      <label>Output Tokens
-        <input id="outputTokens" type="number" min="0" value="1000">
+      <label>Output Tokens / Req
+        <input id="outputTokens" type="number" min="0" value="2000">
       </label>
-      <label>Cache Read Tokens
-        <input id="cacheRead" type="number" min="0" value="0">
+      <label>Cache Hit Rate: <span id="cacheHitLabel">80%</span>
+        <input id="cacheHitRate" type="range" min="0" max="95" value="80">
       </label>
-      <label>Cache Write (5m) Tokens
-        <input id="cacheWrite" type="number" min="0" value="0">
+      <label>5m Cache Write Rate: <span id="cacheWriteLabel">10%</span>
+        <input id="cacheWriteRate" type="range" min="0" max="50" value="10">
       </label>
-      <label>Requests
-        <input id="requests" type="number" min="1" value="1">
+      <label>Requests / Day
+        <input id="requestsPerDay" type="number" min="1" value="300">
+      </label>
+      <label>Billing Window (Days)
+        <input id="days" type="number" min="1" value="30">
       </label>
     </div>
 
-    <div id="status" class="status">Loading live catalog from <code>api.hostlinku.com</code>…</div>
+    <div class="toolbar">
+      <div id="status" class="status">Loading live catalog from <code>api.hostlinku.com</code>…</div>
+      <button type="button" id="downloadCsv" class="primary">Download CSV</button>
+    </div>
 
     <div id="fallback" class="fallback">
-      <div><strong>Browser CORS blocked direct fetch</strong> or <code>./models.json</code> was not found. Run <code>node cli/calc.mjs --export models.json</code> in a local server, choose the exported file below, or paste the JSON from <code>curl -s "https://api.hostlinku.com/api/public/models?limit=100"</code>:</div>
-      <div style="display:flex; gap:10px; align-items:center; margin-top:10px; flex-wrap:wrap;">
-        <input id="fileInput" type="file" accept=".json,application/json">
-        <button id="loadPasteBtn" type="button">Load pasted JSON</button>
+      <div>
+        <strong>Direct browser fetch blocked by CORS</strong> or <code>./bundle.json</code> was not found.
+        Generate a bundle with <code>node cli/calc.mjs --export bundle.json</code>, upload it below, or paste JSON from
+        <code>curl -s https://api.hostlinku.com/api/public/pricing</code>.
       </div>
-      <textarea id="pasteBox" placeholder='Paste JSON response from https://api.hostlinku.com/api/public/models?limit=100 here...'></textarea>
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <input type="file" id="fileInput" accept=".json,application/json">
+        <button type="button" id="applyPaste" class="secondary">Load Pasted JSON</button>
+      </div>
+      <textarea id="pasteJson" placeholder='Paste JSON from /api/public/pricing or bundle.json here...'></textarea>
     </div>
 
     <div class="table-wrap">
@@ -79,129 +148,234 @@
           <tr>
             <th>Model</th>
             <th>Vendor</th>
-            <th>Mode</th>
+            <th>Tier</th>
             <th class="num">In / 1M</th>
             <th class="num">Out / 1M</th>
-            <th class="num">Cache Read / 1M</th>
-            <th class="num">Per Request (USD)</th>
-            <th class="num">Total (USD)</th>
+            <th class="num">Per Req</th>
+            <th class="num">Daily</th>
+            <th class="num" id="windowHeader">30d Budget</th>
+            <th class="num">Annual</th>
+            <th class="num">vs Official</th>
           </tr>
         </thead>
-        <tbody id="tbody"></tbody>
+        <tbody id="rows"></tbody>
       </table>
     </div>
+
+    <p class="note">
+      Tiered prompt pricing (<code>tiers[].minTokens</code>) is applied automatically when prompt tokens cross a model threshold.
+      One Hostlinku API key accesses both Dedicated and Performance tiers; routing is determined per model.
+    </p>
   </main>
 
   <script>
-    const LIVE_URL = "https://api.hostlinku.com/api/public/models?limit=100";
-    let catalog = null;
+    const MODELS_URL = "https://api.hostlinku.com/api/public/models?pageSize=200";
+    const PRICING_URL = "https://api.hostlinku.com/api/public/pricing";
 
-    function fmtUsd(v) {
-      if (v == null || Number.isNaN(v)) return "-";
-      if (v === 0) return "$0.00";
-      return v < 0.01 ? `$${v.toFixed(6)}` : `$${v.toFixed(4)}`;
+    const PRESETS = {
+      "coding-agent": { promptTokens: 40000, outputTokens: 2000, cacheHitRate: 80, cacheWriteRate: 10, requestsPerDay: 300, days: 30 },
+      "rag-support": { promptTokens: 12000, outputTokens: 600, cacheHitRate: 45, cacheWriteRate: 5, requestsPerDay: 2000, days: 30 },
+      "batch-summary": { promptTokens: 8000, outputTokens: 1200, cacheHitRate: 0, cacheWriteRate: 0, requestsPerDay: 500, days: 30 },
+      "json-extract": { promptTokens: 1500, outputTokens: 250, cacheHitRate: 20, cacheWriteRate: 0, requestsPerDay: 10000, days: 30 },
+    };
+
+    let modelMap = new Map();
+    let pricingItems = [];
+    let currentRows = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function fmtUsd(value) {
+      if (value == null || !Number.isFinite(value)) return "-";
+      if (value === 0) return "$0.00";
+      if (value < 0.01) return `$${value.toFixed(6)}`;
+      if (value < 10) return `$${value.toFixed(4)}`;
+      return `$${value.toFixed(2)}`;
     }
 
-    function selectRates(modeData, totalPromptTokens) {
-      const base = modeData && modeData.prices;
-      if (!base) return null;
+    function escapeHtml(text) {
+      return String(text ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    function selectRates(basePrices, tiers, promptTokens) {
+      if (!basePrices || basePrices.input == null || basePrices.output == null) return null;
       const out = {
-        input: base.inputCredits ?? null,
-        output: base.outputCredits ?? null,
-        cacheRead: base.cacheReadCredits ?? null,
-        cacheWrite5m: base.cacheWrite5mCredits ?? null,
+        input: Number(basePrices.input),
+        output: Number(basePrices.output),
+        cacheRead: basePrices.cacheRead != null ? Number(basePrices.cacheRead) : null,
+        cacheWrite5m: basePrices.cacheWrite5m != null ? Number(basePrices.cacheWrite5m) : null,
       };
-      const tiers = [...(modeData.tiers || [])].sort((a, b) => (a.minTokens || 0) - (b.minTokens || 0));
-      for (const t of tiers) {
-        if (totalPromptTokens < (t.minTokens || 0)) break;
-        if (t.inputCredits != null) out.input = t.inputCredits;
-        if (t.outputCredits != null) out.output = t.outputCredits;
-        if (t.cacheReadCredits != null) out.cacheRead = t.cacheReadCredits;
-        if (t.cacheWrite5mCredits != null) out.cacheWrite5m = t.cacheWrite5mCredits;
+      const sorted = [...(tiers || [])].sort((a, b) => (a.minTokens || 0) - (b.minTokens || 0));
+      for (const tier of sorted) {
+        if (promptTokens < (tier.minTokens || 0)) break;
+        if (tier.input != null) out.input = Number(tier.input);
+        if (tier.output != null) out.output = Number(tier.output);
+        if (tier.cacheRead != null) out.cacheRead = Number(tier.cacheRead);
+        if (tier.cacheWrite5m != null) out.cacheWrite5m = Number(tier.cacheWrite5m);
       }
       return out;
     }
 
-    function esc(s) {
-      return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" }[c]));
+    function calc(rates, w) {
+      if (!rates) return null;
+      const hit = Math.min(100, Math.max(0, w.cacheHitRate));
+      const write = Math.min(100 - hit, Math.max(0, w.cacheWriteRate));
+      const cacheReadTokens = w.promptTokens * (hit / 100);
+      const cacheWriteTokens = w.promptTokens * (write / 100);
+      const uncached = Math.max(0, w.promptTokens - cacheReadTokens - cacheWriteTokens);
+      const perRequest =
+        (uncached / 1e6) * rates.input +
+        (cacheReadTokens / 1e6) * (rates.cacheRead ?? rates.input) +
+        (cacheWriteTokens / 1e6) * (rates.cacheWrite5m ?? rates.input) +
+        (w.outputTokens / 1e6) * rates.output;
+      const daily = perRequest * w.requestsPerDay;
+      const monthly = daily * w.days;
+      return { perRequest, daily, monthly, annual: monthly * 12 };
     }
 
     function render() {
-      const tbody = document.getElementById("tbody");
-      if (!catalog || !Array.isArray(catalog.models)) { tbody.innerHTML = ""; return; }
-      const modeFilter = document.getElementById("mode").value;
-      const q = document.getElementById("search").value.trim().toLowerCase();
-      const inTok = Math.max(0, Number(document.getElementById("inputTokens").value) || 0);
-      const outTok = Math.max(0, Number(document.getElementById("outputTokens").value) || 0);
-      const crTok = Math.max(0, Number(document.getElementById("cacheRead").value) || 0);
-      const cwTok = Math.max(0, Number(document.getElementById("cacheWrite").value) || 0);
-      const reqs = Math.max(1, Number(document.getElementById("requests").value) || 1);
-      const totalPrompt = inTok + crTok + cwTok;
-      const modes = modeFilter === "all" ? ["performance", "economy", "dedicated"] : [modeFilter];
+      const modeFilter = $("mode").value;
+      const q = $("search").value.trim().toLowerCase();
+      const w = {
+        promptTokens: Math.max(0, Number($("promptTokens").value) || 0),
+        outputTokens: Math.max(0, Number($("outputTokens").value) || 0),
+        cacheHitRate: Math.min(100, Math.max(0, Number($("cacheHitRate").value) || 0)),
+        cacheWriteRate: Math.min(100, Math.max(0, Number($("cacheWriteRate").value) || 0)),
+        requestsPerDay: Math.max(1, Number($("requestsPerDay").value) || 1),
+        days: Math.max(1, Number($("days").value) || 30),
+      };
+      $("cacheHitLabel").textContent = `${w.cacheHitRate}%`;
+      $("cacheWriteLabel").textContent = `${Math.min(w.cacheWriteRate, 100 - w.cacheHitRate)}%`;
+      $("windowHeader").textContent = `${w.days}d Budget`;
 
-      const rows = [];
-      for (const m of catalog.models) {
-        if (q && !m.slug.toLowerCase().includes(q) && !String(m.vendor || "").toLowerCase().includes(q)) continue;
+      const modes = modeFilter === "all" ? ["dedicated", "performance"] : [modeFilter];
+      const computed = [];
+      for (const item of pricingItems) {
+        const id = item.modelId;
+        if (!id) continue;
+        const meta = modelMap.get(id);
+        const vendor = meta?.vendor || "";
+        if (q && !`${id} ${vendor}`.toLowerCase().includes(q)) continue;
+        const off = calc(selectRates(item.official, item.originalTiers, w.promptTokens), w);
         for (const mode of modes) {
-          const md = m.modes && m.modes[mode];
-          const rates = selectRates(md, totalPrompt);
-          if (!rates || rates.input == null || rates.output == null) continue;
-          const perReq = (inTok / 1e6) * rates.input + (outTok / 1e6) * rates.output +
-            (rates.cacheRead != null ? (crTok / 1e6) * rates.cacheRead : 0) +
-            (rates.cacheWrite5m != null ? (cwTok / 1e6) * rates.cacheWrite5m : 0);
-          rows.push({ slug: m.slug, vendor: m.vendor || "-", mode, rates, perReq, total: perReq * reqs });
+          const md = item.modes?.[mode];
+          if (!md?.prices) continue;
+          const rates = selectRates(md.prices, md.tiers, w.promptTokens);
+          const cost = calc(rates, w);
+          if (!cost) continue;
+          const savingsPct = off && off.monthly > 0 ? ((off.monthly - cost.monthly) / off.monthly) * 100 : null;
+          computed.push({ modelId: id, vendor, mode, rates, ...cost, savingsPct });
         }
       }
-      rows.sort((a, b) => a.total - b.total);
-      tbody.innerHTML = rows.map((r) => `<tr>
-        <td><code>${esc(r.slug)}</code></td>
-        <td>${esc(r.vendor)}</td>
-        <td>${esc(r.mode)}</td>
-        <td class="num">${fmtUsd(r.rates.input)}</td>
-        <td class="num">${fmtUsd(r.rates.output)}</td>
-        <td class="num">${fmtUsd(r.rates.cacheRead)}</td>
-        <td class="num">${fmtUsd(r.perReq)}</td>
-        <td class="num"><strong>${fmtUsd(r.total)}</strong></td>
-      </tr>`).join("");
+      computed.sort((a, b) => a.monthly - b.monthly);
+      currentRows = computed;
+
+      $("rows").innerHTML = computed.map((r) => {
+        const delta = r.savingsPct == null
+          ? "-"
+          : r.savingsPct >= 0.1
+            ? `-${r.savingsPct.toFixed(1)}%`
+            : `+${Math.abs(r.savingsPct).toFixed(1)}%`;
+        const cls = r.savingsPct != null && r.savingsPct >= 0.1 ? "num save" : "num";
+        return `<tr>
+          <td><code>${escapeHtml(r.modelId)}</code></td>
+          <td>${escapeHtml(r.vendor || "-")}</td>
+          <td>${escapeHtml(r.mode)}</td>
+          <td class="num">${fmtUsd(r.rates.input)}</td>
+          <td class="num">${fmtUsd(r.rates.output)}</td>
+          <td class="num">${fmtUsd(r.perRequest)}</td>
+          <td class="num">${fmtUsd(r.daily)}</td>
+          <td class="num"><strong>${fmtUsd(r.monthly)}</strong></td>
+          <td class="num">${fmtUsd(r.annual)}</td>
+          <td class="${cls}">${delta}</td>
+        </tr>`;
+      }).join("");
     }
 
-    async function loadCatalog() {
-      const status = document.getElementById("status");
-      const fallback = document.getElementById("fallback");
-      for (const [label, url] of [["live API", LIVE_URL], ["local ./models.json", "./models.json"]]) {
+    function applyData(raw, label) {
+      const models = raw?.models?.data?.items || raw?.models?.items || [];
+      const pricing = raw?.pricing?.data?.items || raw?.pricing?.items || raw?.data?.items || [];
+      if (!pricing.length) throw new Error("No pricing items found in JSON payload.");
+      modelMap = new Map(models.map((m) => [m.id, m]));
+      pricingItems = pricing;
+      $("fallback").classList.remove("visible");
+      $("status").textContent = `Loaded ${pricing.length} models (${label}).`;
+      render();
+    }
+
+    async function boot() {
+      try {
+        const [mRes, pRes] = await Promise.all([fetch(MODELS_URL), fetch(PRICING_URL)]);
+        if (!mRes.ok || !pRes.ok) throw new Error("API fetch failed");
+        const [models, pricing] = await Promise.all([mRes.json(), pRes.json()]);
+        applyData({ models, pricing }, "live api.hostlinku.com");
+      } catch {
         try {
-          const res = await fetch(url);
-          if (!res.ok) continue;
-          const data = await res.json();
-          if (Array.isArray(data.models)) {
-            catalog = data;
-            status.textContent = `Loaded ${data.models.length} models (${data.currency || "USD"}) from ${label}.`;
-            fallback.classList.remove("visible");
-            render();
-            return;
-          }
-        } catch {}
+          const bRes = await fetch("./bundle.json");
+          if (!bRes.ok) throw new Error("No local bundle");
+          applyData(await bRes.json(), "./bundle.json");
+        } catch {
+          $("status").textContent = "Unable to load live catalog directly. Use offline bundle or paste JSON below.";
+          $("fallback").classList.add("visible");
+        }
       }
-      status.textContent = "Could not load catalog directly from this origin. Load exported JSON below or use `node cli/calc.mjs`.";
-      fallback.classList.add("visible");
     }
 
-    for (const id of ["mode", "search", "inputTokens", "outputTokens", "cacheRead", "cacheWrite", "requests"]) {
-      document.getElementById(id).addEventListener("input", render);
-    }
-    document.getElementById("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
+    document.querySelectorAll("#presets button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#presets button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const p = PRESETS[btn.dataset.preset];
+        Object.entries(p).forEach(([k, v]) => { $(k).value = v; });
+        render();
+      });
+    });
+
+    ["mode", "search", "promptTokens", "outputTokens", "cacheHitRate", "cacheWriteRate", "requestsPerDay", "days"]
+      .forEach((id) => $(id).addEventListener("input", render));
+
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files?.[0];
       if (!file) return;
-      catalog = JSON.parse(await file.text());
-      document.getElementById("status").textContent = `Loaded ${catalog.models?.length ?? 0} models from ${file.name}.`;
-      render();
+      try { applyData(JSON.parse(await file.text()), file.name); }
+      catch (err) { $("status").textContent = `Invalid JSON file: ${err.message}`; }
     });
-    document.getElementById("loadPasteBtn").addEventListener("click", () => {
-      catalog = JSON.parse(document.getElementById("pasteBox").value);
-      document.getElementById("status").textContent = `Loaded ${catalog.models?.length ?? 0} models from pasted JSON.`;
-      render();
+
+    $("applyPaste").addEventListener("click", () => {
+      try { applyData(JSON.parse($("pasteJson").value), "pasted JSON"); }
+      catch (err) { $("status").textContent = `Invalid pasted JSON: ${err.message}`; }
     });
-    loadCatalog();
+
+    $("downloadCsv").addEventListener("click", () => {
+      const cols = ["modelId", "vendor", "mode", "perRequest", "daily", "monthly", "annual", "savingsPct"];
+      const lines = [cols.join(",")];
+      for (const r of currentRows) {
+        lines.push([
+          r.modelId,
+          `"${String(r.vendor || "").replaceAll('"', '""')}"`,
+          r.mode,
+          r.perRequest,
+          r.daily,
+          r.monthly,
+          r.annual,
+          r.savingsPct ?? "",
+        ].join(","));
+      }
+      const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hostlinku-budget-estimate.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.querySelector('[data-preset="coding-agent"]').classList.add("active");
+    boot();
   </script>
 </body>
 </html>

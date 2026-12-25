@@ -16,17 +16,37 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Check CLI syntax
+      - name: Check CLI syntax and help
         run: |
           node --check cli/calc.mjs
           node cli/calc.mjs --help > /dev/null
-      - name: Check index.html structure
+      - name: Verify offline bundle simulation and CSV output
         run: |
           node -e '
             const fs = require("fs");
+            const { execFileSync } = require("child_process");
+            const bundle = {
+              models: { data: { items: [{ id: "deepseek-v4-1-flash", vendor: "DeepSeek", limits: { contextWindowTokens: 1048576 } }] } },
+              pricing: {
+                data: {
+                  items: [{
+                    modelId: "deepseek-v4-1-flash",
+                    official: { input: 0.15, output: 0.6, cacheRead: 0.003 },
+                    originalTiers: [],
+                    modes: {
+                      dedicated: { prices: { input: 0.17, output: 0.66, cacheRead: 0.0033 }, tiers: [] },
+                      performance: null
+                    }
+                  }]
+                }
+              }
+            };
+            fs.writeFileSync("/tmp/hl-bundle.json", JSON.stringify(bundle));
+            const out = JSON.parse(execFileSync("node", ["cli/calc.mjs", "--bundle", "/tmp/hl-bundle.json", "--preset", "coding-agent", "--json"], { encoding: "utf8" }));
+            if (out.rows.length !== 1 || !(out.rows[0].monthlyUsd > 0)) process.exit(1);
+            const csv = execFileSync("node", ["cli/calc.mjs", "--bundle", "/tmp/hl-bundle.json", "--csv"], { encoding: "utf8" });
+            if (!csv.includes("monthlyUsd") || !csv.includes("deepseek-v4-1-flash")) process.exit(1);
             const html = fs.readFileSync("index.html", "utf8");
-            if (!html.includes("<!DOCTYPE html>") || !html.includes("https://api.hostlinku.com/api/public/models")) {
-              process.exit(1);
-            }
-            console.log("index.html OK");
+            if (!html.includes("/api/public/pricing") || html.includes("economy")) process.exit(1);
+            console.log("Budget simulator smoke test OK");
           '
